@@ -33,6 +33,7 @@ Recommends:
  clang,
  clangd,
  designer-qt6,
+ dput-ng,
  eatmydata,
  flex,
  git-credential-oauth,
