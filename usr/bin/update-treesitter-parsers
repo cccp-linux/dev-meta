@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+
+parser_path=/usr/src/tree-sitter
+query_path=/usr/share/neovim-treesitter/runtime/queries
+
+build_path=~/.cache/treesitter-parsers
+site_path=~/.local/share/nvim/site
+mkdir -p $site_path/{parser,queries}
+
+for dir in "$parser_path"/*/; do
+    makefile=$(printf '%s\n' "$dir"*/Makefile | sort -V | tail -n1)
+    [[ -e $makefile ]] || continue
+
+    lan=$(basename "$dir")
+    [[ -d $query_path/$lan ]] || continue
+
+    ver=$(basename "$(dirname "$makefile")")
+    obj_path=$build_path/$lan/$ver
+
+    make -s -f $makefile OBJ_DIR=$obj_path || continue
+    touch -d @0 $obj_path
+
+    for old in $build_path/$lan/*; do
+        [[ $old == $obj_path ]] || rm -rf $old
+    done
+
+    ln -sfn $query_path/$lan $site_path/queries/$lan
+    [[ $obj_path/$lan.so -nt $site_path/parser/$lan.so ]] || continue
+
+    echo "Updating: $lan"
+    cp $obj_path/$lan.so $site_path/parser/$lan.so
+done
+
+for dir in $build_path/*/; do
+    [[ -d $dir ]] || continue
+
+    lan=$(basename "$dir")
+    [[ -d $parser_path/$lan ]] && continue
+
+    echo "Removing: $lan"
+    rm -rf "$dir" $site_path/parser/$lan.so $site_path/queries/$lan
+done
