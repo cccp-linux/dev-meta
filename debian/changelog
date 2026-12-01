@@ -1,3 +1,12 @@
+dev-meta (0.33) unstable; urgency=medium
+
+  * Enable treesitter
+  * Add update-treesitter-parsers script
+  * d/control: recommend treesitter parsers
+  * d/control: recommend dput-ng
+
+ -- Dimitry Ishenko <dimitry.ishenko@gmail.com>  Tue, 01 Dec 2026 15:52:52 -0500
+
 dev-meta (0.32) unstable; urgency=medium
 
   * basic.lua: match sign column bg color for breakpoints
